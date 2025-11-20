@@ -11,6 +11,7 @@ import static org.openqa.selenium.support.ui.ExpectedConditions.visibilityOf;
 
 public class HomePage {
 
+    public WebElement dashboardHeader;
     WebDriver driver;
 
     @FindBy(id = "overview-hero")

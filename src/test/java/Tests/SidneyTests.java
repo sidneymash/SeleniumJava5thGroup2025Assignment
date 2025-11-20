@@ -1,149 +1,106 @@
 package Tests;
 
+import org.openqa.selenium.Alert;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.Assert;
 import org.testng.annotations.AfterTest;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import java.time.Duration;
 
-@Test
 public class SidneyTests extends Base {
 
+    private void waitForPageToLoad() {
+        new WebDriverWait(driver, Duration.ofSeconds(8))
+                .until(webDriver -> ((org.openqa.selenium.JavascriptExecutor) webDriver)
+                        .executeScript("return document.readyState").equals("complete"));
+    }
 
-    public void verifyHomePageIsDisplayedTests() {
+    // Invalid Login details
+
+    @Test(priority = 0)
+    public void invalidLoginTest() throws InterruptedException {
         homePage.verifyHomePageIsDisplayed();
-    }
-
-    @Test(dependsOnMethods = "verifyHomePageIsDisplayedTests")
-    public void clickLearningMaterialTests() {
         homePage.clickLearningMaterial();
-    }
-
-    @Test(dependsOnMethods = "clickLearningMaterialTests")
-    public void enterLoginEmail() {
-        loginPage.enterLoginEmail("sidneym3@gmail.com");
-    }
-
-    @Test(dependsOnMethods = "enterLoginEmail")
-    public void enterPasswordTests() {
-        loginPage.enterPasswordId("12345678");
-    }
-
-    @Test(dependsOnMethods = "enterPasswordTests")
-    public void clickLoginTests() throws InterruptedException {
+        loginPage.enterLoginEmail("sid@gmail.com");
+        loginPage.enterPasswordId("12348");
         loginPage.clickLogin();
-        loginPage.handleLoginFailure();
-        Thread.sleep(2000);
+        String message = loginPage.getLoginErrorPopupMessage();
+        Assert.assertEquals(message, "Invalid username or password");
+        Thread.sleep(4000);
     }
 
-    @Test(dependsOnMethods = "clickLoginTests")
-    public void verifyWelcomeHeading() {
+    // Valid Login details
+    @Test(priority = 1)
+    public void validLoginAndPurchaseFlow() throws InterruptedException {
+
+        loginPage.getEmailField().clear();
+        loginPage.getPasswordField().clear();
+        // Try to login with existing user
+        loginPage.enterLoginEmail("sidneym3@gmail.com");
+        loginPage.enterPasswordId("12345678");
+        loginPage.clickLogin();
+        waitForPageToLoad();
+
+        // If user does not exist, register and login again
+        if (loginPage.isLoginFailed()) {
+
+            loginPage.clickSignup();
+            waitForPageToLoad();
+            registrationPage.createUser("Ben454", "Mash", "sidney@test365.com", "Test@123", "Test@123");
+
+            loginPage.enterLoginEmail("sidney@test365.com");
+            loginPage.enterPasswordId("Test@123");
+            loginPage.clickLogin();
+            homePage.verifyHomePageIsDisplayed();
+            waitForPageToLoad();
+        }
+        // 3️⃣ Navigate to Learning Material
         learningMaterialPage.verifyHeading();
-    }
-
-    @Test(dependsOnMethods = "verifyWelcomeHeading")
-    public void clickWebAutomationAdvanceTab() throws InterruptedException {
         learningMaterialPage.clickWebAutomationAdvanceTab();
-        Thread.sleep(2000);
-    }
-
-    @Test(dependsOnMethods = "clickWebAutomationAdvanceTab")
-    public void verifyWebAutomationAdvancePageIsDisplayedTest() {
+        waitForPageToLoad();
         webAutomationAdvancePage.verifyInventoryHeaderIsDisplayed();
-    }
 
-    @Test(dependsOnMethods = "verifyWebAutomationAdvancePageIsDisplayedTest")
-    public void selectDeviceTypeTest() throws InterruptedException {
+        // 4️⃣ Add first item
         webAutomationAdvancePage.selectDeviceType("Tablet");
-        Thread.sleep(4000);
-    }
-
-    @Test(dependsOnMethods = "selectDeviceTypeTest")
-    public void selectDeviceBrandTest() throws InterruptedException {
         webAutomationAdvancePage.selectTabletBrand("Samsung");
-        Thread.sleep(4000);
-    }
-
-    @Test(dependsOnMethods = "selectDeviceBrandTest")
-    public void selectDeviceStorageTest() throws InterruptedException {
         webAutomationAdvancePage.selectStorage();
-        Thread.sleep(4000);
-    }
-
-    @Test(dependsOnMethods = "selectDeviceStorageTest")
-    public void selectColorTest() throws InterruptedException {
         webAutomationAdvancePage.selectColor("Gold");
-        Thread.sleep(4000);
-    }
-
-    @Test(dependsOnMethods = "selectColorTest")
-    public void selectQuantityTest() throws InterruptedException {
-
-        webAutomationAdvancePage.selectQuantity(3);
-        Thread.sleep(4000);
-    }
-
-    @Test(dependsOnMethods = "selectQuantityTest")
-    public void selectDeliveryAddressTest() throws InterruptedException {
+        webAutomationAdvancePage.selectQuantity(1);
         webAutomationAdvancePage.selectDeliveryAddress("91546 Camphor Street Soweto");
-        Thread.sleep(4000);
-    }
-
-    @Test(dependsOnMethods = "selectDeliveryAddressTest")
-    public void clickNextPage() throws InterruptedException {
         webAutomationAdvancePage.NextPage();
-        Thread.sleep(2000);
-    }
-
-    @Test(dependsOnMethods = "clickNextPage")
-    public void selectShippingMethodTest() throws InterruptedException {
         webAutomationAdvancePage.selectShippingMethod();
-        Thread.sleep(2000);
-    }
-
-    @Test(dependsOnMethods = "selectShippingMethodTest")
-    public void selectWarrantyTest() throws InterruptedException {
         webAutomationAdvancePage.selectWarranty();
-        Thread.sleep(2000);
-    }
-
-    @Test(dependsOnMethods = "selectWarrantyTest")
-    public void enterDiscountCodeTest() throws InterruptedException {
         webAutomationAdvancePage.enterDiscountCode("SAVE10");
-        Thread.sleep(2000);
-    }
-
-    @Test(dependsOnMethods = "enterDiscountCodeTest")
-    public void clickApplyBtn() throws InterruptedException {
         webAutomationAdvancePage.applyDiscountCode();
-        Thread.sleep(2000);
-    }
-
-    @Test(dependsOnMethods = "clickApplyBtn")
-    public void clickConfirmPurchase() throws InterruptedException {
-        webAutomationAdvancePage.confirmPurchase();
-        Thread.sleep(2000);
-    }
-
-    @Test(dependsOnMethods = "clickConfirmPurchase")
-    public void clickViewInvoice() throws InterruptedException {
-        webAutomationAdvancePage.selectViewInvoice();
-        Thread.sleep(2000);
-    }
-
-    @Test(dependsOnMethods = "clickViewInvoice")
-    public void clickCurrentInvoice() throws InterruptedException {
-        webAutomationAdvancePage.selectCurrentInvoice();
-        Thread.sleep(2000);
-    }
-    /*
-    @Test(dependsOnMethods = "clickApplyBtn")
-    public void clickAddCartBtn() throws InterruptedException {
         webAutomationAdvancePage.clickAddCart();
+        waitForPageToLoad();
+        Thread.sleep(6000);
+        //  Add second item
+        webAutomationAdvancePage.selectDeviceType("Phone");
+        webAutomationAdvancePage.selectTabletBrand("Apple");
+        webAutomationAdvancePage.selectStorage();
+        webAutomationAdvancePage.selectColor("Black");
+        webAutomationAdvancePage.selectQuantity(1);
+        webAutomationAdvancePage.selectDeliveryAddress("91546 Camphor Street Soweto");
+        webAutomationAdvancePage.NextPage();
+        webAutomationAdvancePage.selectShippingMethod();
+        webAutomationAdvancePage.selectWarranty2();
+        webAutomationAdvancePage.clickAddCart();
+        waitForPageToLoad();
         Thread.sleep(2000);
-    }*/
-
+        // View cart and place order
+        webAutomationAdvancePage.clickViewCart();
+        webAutomationAdvancePage.clickPlaceOrder();
+        Thread.sleep(2000);
+        //  View invoice
+        webAutomationAdvancePage.selectViewInvoice();
+        waitForPageToLoad();
+        webAutomationAdvancePage.selectCurrentInvoice();
+        Thread.sleep(6000);
+    }
 
     @AfterTest
     public void closeBrowser() {
