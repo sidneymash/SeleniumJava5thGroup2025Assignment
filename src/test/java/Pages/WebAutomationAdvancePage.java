@@ -164,6 +164,9 @@ public class WebAutomationAdvancePage {
     enterDiscountCode(String discountCode) {
         enterDiscountCode_id.sendKeys(discountCode);
     }
+    public void clearCode(){
+        enterDiscountCode_id.clear();
+    }
 
     public void applyDiscountCode() {
         applyDiscount_id.click();
